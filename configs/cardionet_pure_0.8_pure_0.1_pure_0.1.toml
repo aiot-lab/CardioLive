@@ -1,0 +1,122 @@
+seed = 3407
+mode = "train-test"
+log_root = "/home/shenglyu/code/VA-Vital/logs"
+
+[hardware]
+device = "cuda"
+
+[model]
+model_name = "cardiovideo_v5" # ❗ ====> check
+arch = "cardioAV" # ❗ ====> check
+num_class = 120 # ❗ ====> check
+num_segments = 120
+dropout = 0.5 # ❗ ====> check
+img_feature_dim = 72
+img_feature_channel = 3
+use_tse = true # ❗ ====> check
+layers = [3, 4, 6, 3] # ❗ ====> check
+planes = [16, 32, 64, 128] # ❗ ====> check
+# planes = [32, 64, 128, 256] # ❗ ====> check
+# planes = [64, 128, 256, 512] # ❗ ====> check
+max_freq = 3 # ❗ ====> check
+time_embedding_dim = 64 # ❗ ====> check
+min_low_hz = 0.4 # ❗ ====> check
+min_band_hz = 0 # ❗ ====> check
+# N_filt = [240, 180, 180] # ❗ ====> check
+N_filt = [120, 120, 120] # ❗ ====> check
+len_filt = [251, 5, 5] # ❗ ====> check
+len_max_pool = [5, 7, 5] # ❗ ====> check
+audio_feature_dim = 32000 # ❗ ====> check
+audio_fs = 8000 # ❗ ====> check
+cardio_video_version = "v4" # ❗ ====> checks
+
+
+[train]
+batch_size = 4
+optimizer = "AdamW"
+lr = 0.001 # ❗ ====> check
+video_lr = 0.001 # ❗ ====> check
+audio_lr = 0.00001 # ❗ ====> check
+lr_scheduler = "OneCycleLR"
+# lr_scheduler = "MultiStepLR" # ❗ ====> check
+momentum = 0.9
+weight_decay = 0.001
+warmup_epoch = 0
+lr_decay_rate = 0.5
+lr_steps = [5, 15, 30]
+start_epoch = 0
+num_epochs = 50 # ❗ ====> check
+use_curriculum_learning = false # ❗ ====> check
+epoch_thres = 5 # ❗ ====> check
+weighted_loss_type = "sigmoid_wa" # ❗ ====> check
+freeze_audio = true # ❗ ====> check
+
+[train.data]
+cached_path = "/home/shenglyu/code/VA-Vital/preprocessed_data"
+data_name = "pure"
+input_mod = "v"
+root_path = "/home/shenglyu/code/VA-Vital/pubdata/PURE/PURE/"
+split = 0.8
+use_rppgtoolbox_loader = false
+
+[train.data.process]
+chunk_num = 120
+do_process = false
+multi_process = false
+overlap = false
+
+[train.data.process.video]
+processing_method = ["standardize"]
+
+face_det_backend = "HC"
+face_det_freq = 5
+face_detection = true
+larger_box_coef = 1.5
+maximum_face = 1
+resize = 72
+
+[train.data.process.label]
+processing_method = ["diff_norm"]
+
+[train.tune]
+tune = false
+tune_from = ""
+
+[train.loss_weights] # ❗ ====> check
+alpha_s = 1.0
+beta_s = 0.001
+exp_beta = 250000
+alpha = 1.0
+gamma = 2.0
+focal_weight = 0.4
+similarity_weight = 0.6
+frequency_weight = 0.0 # ❗ ====> check
+
+[valid]
+batch_size = 4
+early_stopping_patience = 80
+eval_freq = 1 # ❗ ====> check
+
+
+[valid.data]
+split = 0.1
+use_rppgtoolbox_loader = false
+
+# You can replicate the loss_weights under valid if it has unique settings
+[valid.loss_weights]
+alpha = 1.0
+gamma = 2.0
+focal_weight = 1
+similarity_weight = 1
+frequency_weight = 0.01 # ❗ ====> check
+
+[test]
+batch_size = 4
+metrics = ['mae', 'rmse', 'mape', 'pearson', 'snr']
+ckpt_path = "logs/tdn-dtf_resnet50_pure/76_2024-03-28-23-06-56_CombinedFocalSimilarityFrequencyLoss_AdamW_lr0.01_dspure_a1.0_g2.0_fw0.5_sw0.5_freqw0.0_layers2+2+2+2_planes512+32+64+128_schedOneCycleLR_esp5_seed3407_segments120_epochs50_modetrain-test/ckpt/best.pth.tar"
+
+
+[test.data]
+do_process = false
+split = 0.1
+use_rppgtoolbox_loader = false

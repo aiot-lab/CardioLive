@@ -1,0 +1,99 @@
+seed = 3407
+mode = "train-test"
+log_root = "/home/shenglyu/code/VA-Vital/logs"
+
+
+[hardware]
+device = "cuda"
+
+[model]
+model_name = "tdn-dtf"
+arch = "resnet50"
+num_class = 120
+num_segments = 120
+dropout = 0.5
+img_feature_dim = 72
+img_feature_channel = 3
+use_mlp = true
+use_dtf = true
+layers = [2, 2, 2, 2]
+planes = [16, 32, 64, 128]
+
+[train]
+batch_size = 4
+optimizer = "AdamW"
+lr = 0.005
+lr_scheduler = "OneCycleLR"
+momentum = 0.9
+weight_decay = 0.005
+warmup_epoch = 0
+lr_decay_rate = 0.1
+lr_steps = [50, 75, 90]
+start_epoch = 0
+num_epochs = 30
+
+
+[train.data]
+data_name = "pure"
+root_path = "/home/shenglyu/code/VA-Vital/pubdata/PURE/PURE/"
+cached_path = "/home/shenglyu/code/VA-Vital/preprocessed_data"
+split = 0.8
+use_rppgtoolbox_loader = false
+input_mod = "v"
+label_mod = ["ecg"]
+
+
+[train.data.process] 
+do_process = true
+multi_process = false
+chunk_num = 120
+overlap = false
+
+[train.data.process.video]
+processing_method = ["standardize"]
+
+face_detection = true
+face_det_backend = "HC"
+face_det_freq = 30
+larger_box_coef = 1.5
+maximum_face = 1
+resize = 72
+
+[train.data.process.label]
+processing_method = ["diff_norm"]
+
+
+[train.tune]
+tune = false
+tune_from = ""
+
+[train.loss_weights]
+alpha = 1.0
+gamma = 2.0
+focal_weight = 0.5
+similarity_weight = 0.5
+frequency_weight = 0.0
+
+[valid]
+early_stopping_patience = 5
+eval_freq = 3
+
+
+[valid.data]
+split = 0.1
+
+
+# You can replicate the loss_weights under valid if it has unique settings
+[valid.loss_weights]
+alpha = 1.0
+gamma = 2.0
+focal_weight = 0.5
+similarity_weight = 0.5
+frequency_weight = 0.0
+
+[test]
+batch_size = 4
+metrics = ["mae", "rmse", ]
+
+[test.data]
+split = 0.1
